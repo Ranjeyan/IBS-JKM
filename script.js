@@ -11,7 +11,7 @@ const PRODUCTS = [
     id: "plum-cake",
     category: "plum",
     featured: true,
-    image: "images/plum-cake.jpg",
+    image: "images/Plum cake.png",
     badgeEn: "Christmas Special",
     badgeTa: "கிறிஸ்துமஸ் சிறப்பு",
     nameEn: "Traditional Plum Cake",
@@ -34,7 +34,7 @@ const PRODUCTS = [
     badgeTa: "ஃப்ரெஷ் கிரீம்",
     nameEn: "Black Forest Cake",
     nameTa: "பிளாக் ஃபாரஸ்ட் கேக்",
-    descEn: "Soft chocolate sponge layered with fluffy whipped fresh cream, dark chocolate curls & cherries.",
+    descEn: "Soft chocolate sponge layered with fluffy whipped fresh cream, dark chocolate curls",
     descTa: "மென்மையான சாக்லேட் ஸ்பாஞ்ச், ஃப்ரெஷ் கிரீம் & செர்ரி பழங்களுடன்.",
     defaultWeightIndex: 0, // 1/2 kg
     weights: [
