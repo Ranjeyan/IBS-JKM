@@ -1339,4 +1339,166 @@ body[data-lang="ta"] .lang-ta {
     padding: 5px 7px;
     font-size: 0.68rem;
   }
+
+  
+}
+
+/* Scrolling announcement strip */
+.top-strip .marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ibs-marquee 45s linear infinite;
+}
+.marquee-group {
+  display: flex;
+  flex: none;
+}
+.marquee-item {
+  flex: none;
+  padding-right: 3rem;
+}
+.marquee-item::after {
+  content: "•";
+  margin-left: 3rem;
+  opacity: 0.6;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused; /* pauses when someone hovers or touches it */
+}
+@keyframes ibs-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee-group[aria-hidden="true"] { display: none; }
+  .top-strip .marquee { overflow-x: auto; }
+}
+
+
+/* Greeting popup */
+.greet-pop {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(43, 24, 16, 0.6);
+  opacity: 0; transition: opacity .25s ease;
+}
+.greet-pop[hidden] { display: none; }
+.greet-pop.is-open { opacity: 1; }
+body.greet-lock { overflow: hidden; }
+
+.greet-card {
+  position: relative; width: 100%; max-width: 420px; text-align: center;
+  padding: 34px 26px 28px; border-radius: 22px;
+  background: #FFF8EC; color: #2B1810;
+  border: 2px solid #F4B63E; outline: 1px solid #ead9bf; outline-offset: -8px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  transform: translateY(16px) scale(.96); transition: transform .3s ease;
+  font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+}
+.greet-pop.is-open .greet-card { transform: none; }
+
+.greet-close {
+  position: absolute; top: 8px; right: 8px; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: transparent; color: #5a4336;
+  font-size: 26px; line-height: 1; cursor: pointer;
+}
+.greet-popper {
+  display: block; margin: 0 auto 6px; width: 64px; height: 64px;
+  border: 0; background: none; font-size: 44px; line-height: 1; cursor: pointer;
+}
+.greet-popper:hover { transform: rotate(-12deg) scale(1.1); }
+.greet-eyebrow {
+  display: block; color: #7A1E2B; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.greet-title {
+  margin: 10px 0 12px; font-family: "Playfair Display", "Noto Sans Tamil", serif;
+  font-size: 30px; line-height: 1.2; color: #7A1E2B;
+}
+.greet-title em { font-style: italic; color: #2B1810; }
+.greet-msg { margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: #5a4336; }
+.greet-card .btn { width: 100%; justify-content: center; text-align: center; }
+
+.greet-confetti {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 10001;   /* above the popup, never blocks taps */
+}
+@media (prefers-reduced-motion: reduce) {
+  .greet-pop, .greet-card { transition: none; }
+}
+
+/* ===== Christmas decorations ===== */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 100%;
+  height: 0; pointer-events: none; z-index: 5;
+}
+.xmas-lights::before {            /* the wire */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: #3b2a1f; opacity: .55;
+}
+.xl-bulb {
+  position: absolute; width: 11px; height: 15px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--c);
+  box-shadow: 0 0 9px 3px var(--c);
+  animation: xl-twinkle 1.8s ease-in-out infinite;
+}
+.xl-bulb::before {                /* string above each bulb */
+  content: ""; position: absolute; left: 50%; bottom: 100%;
+  width: 1px; height: var(--len); background: #3b2a1f; opacity: .6;
+}
+@keyframes xl-twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50%      { opacity: .45; filter: brightness(.8); }
+}
+
+.xl-bauble {
+  position: absolute; top: 0; width: 34px;
+  transform-origin: top center;
+  animation: xl-sway 4s ease-in-out infinite;
+}
+.xl-bauble::before {              /* hanging string */
+  content: ""; position: absolute; left: 50%; top: 0;
+  width: 1px; height: var(--len); background: #3b2a1f; opacity: .6;
+}
+.xl-ball {
+  position: absolute; left: 0; top: var(--len);
+  width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff9 0 12%, transparent 13%), var(--c);
+  box-shadow: inset -5px -6px 10px rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.25);
+}
+.xl-ball::before {                /* gold cap */
+  content: ""; position: absolute; left: 11px; top: -6px;
+  width: 12px; height: 8px; border-radius: 3px 3px 0 0; background: #F4B63E;
+}
+@keyframes xl-sway {
+  0%, 100% { transform: rotate(4deg); }
+  50%      { transform: rotate(-4deg); }
+}
+
+.xmas-snow-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9990;   /* above the page, below the welcome popup */
+}
+
+.xmas-toggle {
+  position: fixed; left: 14px; bottom: 14px; z-index: 9991;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid #ead9bf; background: #FFF8EC; color: #7A1E2B;
+  font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18);
+}
+.xmas-toggle[aria-pressed="false"] { opacity: .55; }
+
+@media (max-width: 700px) {
+  .xl-bulb { width: 9px; height: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl-bulb, .xl-bauble { animation: none; }
+  .xmas-snow-canvas, .xmas-toggle { display: none; }
 }

@@ -25,13 +25,34 @@
 </head>
 <body data-lang="en">
 
-  <!-- Festive Announcement Strip -->
-  <div class="top-strip">
-    <div class="container top-strip-inner">
-      <span class="lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
-      <span class="lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+  <!-- Festive Announcement Strip (scrolling) -->
+<div class="top-strip">
+  <div class="marquee">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+      </div>
+      <!-- exact copy of the group above, so the loop has no gap -->
+      <div class="marquee-group" aria-hidden="true">
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+        <span class="marquee-item lang-en">✨ Christmas &amp; New Year Orders Open • Store Pickup Only (6 AM – 11 PM)</span>
+        <span class="marquee-item lang-ta">✨ கிறிஸ்துமஸ் &amp; புத்தாண்டு ஆர்டர்கள் ஆரம்பம் • கடையில் பெற்றுக்கொள்ளலாம் (காலை 6 – இரவு 11)</span>
+      </div>
     </div>
   </div>
+</div>
 
   <!-- Sticky Header -->
   <header class="site-header" id="top">
@@ -615,6 +636,35 @@
       </div>
     </div>
   </div>
+
+ <!-- Greeting popup -->
+<div class="greet-pop" id="greetPop" hidden aria-hidden="true">
+  <div class="greet-card" role="dialog" aria-modal="true" aria-labelledby="greetTitle">
+    <button type="button" class="greet-close" id="greetClose" aria-label="Close">&times;</button>
+
+    <button type="button" class="greet-popper" id="greetPopper" aria-label="Pop the confetti again">🎉</button>
+
+    <span class="greet-eyebrow">
+      <span class="lang-en">Iyengar's Bakery &amp; Sweets • Since 1998</span>
+      <span class="lang-ta">ஐயங்கார் பேக்கரி &amp; ஸ்வீட்ஸ் • 1998 முதல்</span>
+    </span>
+
+    <h2 id="greetTitle" class="greet-title">
+      <span class="lang-en">Merry Christmas &amp; <em>Happy New Year 2027!</em></span>
+      <span class="lang-ta">இனிய கிறிஸ்துமஸ் &amp; <em>புத்தாண்டு 2027 நல்வாழ்த்துகள்!</em></span>
+    </h2>
+
+    <p class="greet-msg">
+      <span class="lang-en">Thank you for being part of our family's celebrations for 28 years. May your season be sweet!</span>
+      <span class="lang-ta">28 ஆண்டுகளாக எங்கள் கொண்டாட்டங்களில் இணைந்திருப்பதற்கு நன்றி. உங்கள் பண்டிகை இனிமையாக அமையட்டும்!</span>
+    </p>
+
+    <a href="#menu" class="btn btn-gold" id="greetCta">
+      <span class="lang-en">See Our Festive Cakes</span>
+      <span class="lang-ta">பண்டிகை கேக்குகளைப் பார்க்க</span>
+    </a>
+  </div>
+</div>
 
   <script src="script.js"></script>
 </body>
