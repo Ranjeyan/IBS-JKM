@@ -1,17 +1,22 @@
 /* ==========================================================================
-   Iyengar's Bakery and Sweets — Product Catalog & WhatsApp Order Builder
+   Iyengar's Bakery and Sweets — Product Catalog, Cart & WhatsApp Checkout
+   - Plum Cake: Fixed packs (1/4, 1/2, 1 kg) with quantity selector
+   - Other Cakes: Order by weight (0.5 kg to 10 kg in 0.5 kg steps) — no qty
    To update prices or add new cakes, simply edit the PRODUCTS array below.
    ========================================================================== */
 
 const WHATSAPP_NUMBER = "918695421425"; // Country code 91 + 8695421425
 const BAKERY_NAME = "Iyengar's Bakery and Sweets";
+const CART_STORAGE_KEY = "iyengars-cart-v2";
+const LANG_STORAGE_KEY = "iyengars-lang";
 
 const PRODUCTS = [
   {
     id: "plum-cake",
     category: "plum",
+    mode: "pack",
     featured: true,
-    image: "images/Plum cake.png",
+    image: "images/plum-cake.jpg",
     badgeEn: "Christmas Special",
     badgeTa: "கிறிஸ்துமஸ் சிறப்பு",
     nameEn: "Traditional Plum Cake",
@@ -28,23 +33,26 @@ const PRODUCTS = [
   {
     id: "black-forest",
     category: "fresh",
+    mode: "weight",
     featured: false,
     image: "images/black-forest.jpg",
     badgeEn: "Fresh Cream",
     badgeTa: "ஃப்ரெஷ் கிரீம்",
     nameEn: "Black Forest Cake",
     nameTa: "பிளாக் ஃபாரஸ்ட் கேக்",
-    descEn: "Soft chocolate sponge layered with fluffy whipped fresh cream, dark chocolate curls",
+    descEn: "Soft chocolate sponge layered with fluffy whipped fresh cream, dark chocolate curls & cherries.",
     descTa: "மென்மையான சாக்லேட் ஸ்பாஞ்ச், ஃப்ரெஷ் கிரீம் & செர்ரி பழங்களுடன்.",
-    defaultWeightIndex: 0, // 1/2 kg
-    weights: [
-      { label: "½ kg", waLabel: "1/2 kg", price: 300 },
-      { label: "1 kg", waLabel: "1 kg", price: 600 }
-    ]
+    pricePerKg: 600,
+    minWeightKg: 0.5,
+    maxWeightKg: 10,
+    stepKg: 0.5,
+    defaultWeightKg: 0.5,
+    quickWeights: [0.5, 1, 1.5, 2]
   },
   {
     id: "white-forest",
     category: "fresh",
+    mode: "weight",
     featured: false,
     image: "images/white-forest.jpg",
     badgeEn: "Fresh Cream",
@@ -53,15 +61,17 @@ const PRODUCTS = [
     nameTa: "ஒயிட் ஃபாரஸ்ட் கேக்",
     descEn: "Light vanilla sponge finished with fresh whipped cream, white chocolate shavings & cherries.",
     descTa: "வெண்ணிலா ஸ்பாஞ்ச், ஃப்ரெஷ் கிரீம், ஒயிட் சாக்லேட் & செர்ரி அலங்காரத்துடன்.",
-    defaultWeightIndex: 0, // 1/2 kg
-    weights: [
-      { label: "½ kg", waLabel: "1/2 kg", price: 300 },
-      { label: "1 kg", waLabel: "1 kg", price: 600 }
-    ]
+    pricePerKg: 600,
+    minWeightKg: 0.5,
+    maxWeightKg: 10,
+    stepKg: 0.5,
+    defaultWeightKg: 0.5,
+    quickWeights: [0.5, 1, 1.5, 2]
   },
   {
     id: "chocolate-cream",
     category: "classic",
+    mode: "weight",
     featured: false,
     image: "images/chocolate-cream.jpg",
     badgeEn: "Crowd Favourite",
@@ -70,15 +80,17 @@ const PRODUCTS = [
     nameTa: "சாக்லேட் கிரீம் கேக்",
     descEn: "Smooth classic chocolate cream frosting with a rich bakery finish loved by kids & adults.",
     descTa: "குழந்தைகள் முதல் பெரியவர்கள் வரை விரும்பும் சுவையான சாக்லேட் கிரீம் கேக்.",
-    defaultWeightIndex: 0, // 1/2 kg
-    weights: [
-      { label: "½ kg", waLabel: "1/2 kg", price: 175 },
-      { label: "1 kg", waLabel: "1 kg", price: 350 }
-    ]
+    pricePerKg: 350,
+    minWeightKg: 0.5,
+    maxWeightKg: 10,
+    stepKg: 0.5,
+    defaultWeightKg: 0.5,
+    quickWeights: [0.5, 1, 1.5, 2]
   },
   {
     id: "normal-cream",
     category: "classic",
+    mode: "weight",
     featured: false,
     image: "images/normal-cream.jpg",
     badgeEn: "Since 1998 Classic",
@@ -87,41 +99,61 @@ const PRODUCTS = [
     nameTa: "நார்மல் கிரீம் கேக்",
     descEn: "Our nostalgic classic bakery butter-cream cake that Jayankondam families grew up loving.",
     descTa: "1998 முதல் ஜெயங்கொண்டம் குடும்பங்கள் விரும்பி உண்ணும் பாரம்பரிய கிரீம் கேக்.",
-    defaultWeightIndex: 0, // 1/2 kg
-    weights: [
-      { label: "½ kg", waLabel: "1/2 kg", price: 150 },
-      { label: "1 kg", waLabel: "1 kg", price: 300 }
-    ]
+    pricePerKg: 300,
+    minWeightKg: 0.5,
+    maxWeightKg: 10,
+    stepKg: 0.5,
+    defaultWeightKg: 0.5,
+    quickWeights: [0.5, 1, 1.5, 2]
   }
 ];
 
-const WA_ICON_SVG = `
-  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor">
-    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.3-1.96 1.38-.51.08-1.14.11-1.84-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.96-4.4-.15-.19-1.19-1.58-1.19-3.01 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.82 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.3-.13.59.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
+const CART_ICON_SVG = `
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="21" r="1"></circle>
+    <circle cx="20" cy="21" r="1"></circle>
+    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
   </svg>
 `;
 
 // State
-const selectedWeights = {};
+const selectedPackIndex = {};
+const selectedWeightKg = {};
 PRODUCTS.forEach((p) => {
-  selectedWeights[p.id] = p.defaultWeightIndex;
+  if (p.mode === "pack") {
+    selectedPackIndex[p.id] = p.defaultWeightIndex;
+  } else {
+    selectedWeightKg[p.id] = p.defaultWeightKg;
+  }
 });
 
 let activeFilter = "all";
-let modalProduct = null;
-let modalWeightIndex = 0;
-let modalQty = 1;
+// Cart entries:
+// - pack:   { mode: "pack", productId, weightIndex, qty }
+// - weight: { mode: "weight", productId, weightKg }
+let cart = loadCart();
+let toastTimer = null;
 
 // DOM Elements
 const productGrid = document.getElementById("productGrid");
-const orderModal = document.getElementById("orderModal");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const modalTitle = document.getElementById("modalTitle");
-const modalSubtitle = document.getElementById("modalSubtitle");
-const modalWeights = document.getElementById("modalWeights");
-const qtyDisplay = document.getElementById("qtyDisplay");
-const qtyMinus = document.getElementById("qtyMinus");
-const qtyPlus = document.getElementById("qtyPlus");
+const openCartBtn = document.getElementById("openCartBtn");
+const closeCartBtn = document.getElementById("closeCartBtn");
+const headerCartCount = document.getElementById("headerCartCount");
+const floatingCartBar = document.getElementById("floatingCartBar");
+const fcbCount = document.getElementById("fcbCount");
+const fcbTotal = document.getElementById("fcbTotal");
+const floatingWaBtn = document.querySelector(".floating-wa");
+const cartBackdrop = document.getElementById("cartBackdrop");
+const cartEmpty = document.getElementById("cartEmpty");
+const cartItemsWrap = document.getElementById("cartItemsWrap");
+const cartItemsEl = document.getElementById("cartItems");
+const cartFooter = document.getElementById("cartFooter");
+const clearCartBtn = document.getElementById("clearCartBtn");
+const browseFromCartBtn = document.getElementById("browseFromCartBtn");
+const addMoreCakesBtn = document.getElementById("addMoreCakesBtn");
+const cartToast = document.getElementById("cartToast");
+const cartToastText = document.getElementById("cartToastText");
+const toastViewCartBtn = document.getElementById("toastViewCartBtn");
 const pickupDate = document.getElementById("pickupDate");
 const pickupTime = document.getElementById("pickupTime");
 const customerName = document.getElementById("customerName");
@@ -130,7 +162,97 @@ const summarySub = document.getElementById("summarySub");
 const summaryPrice = document.getElementById("summaryPrice");
 const sendWaBtn = document.getElementById("sendWaBtn");
 
-// Format date cleanly for WhatsApp message
+// Helpers
+function isTamilMode() {
+  return document.body.dataset.lang === "ta";
+}
+
+function getProductById(id) {
+  return PRODUCTS.find((p) => p.id === id);
+}
+
+function roundHalf(val) {
+  return Math.round(val * 2) / 2;
+}
+
+function clampWeight(product, val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return product.defaultWeightKg;
+  const clamped = Math.min(product.maxWeightKg, Math.max(product.minWeightKg, roundHalf(num)));
+  return clamped;
+}
+
+function formatWeightKg(kg) {
+  if (kg === 0.5) return "½ kg";
+  return Number.isInteger(kg) ? `${kg} kg` : `${kg.toFixed(1)} kg`;
+}
+
+function formatWeightKgWa(kg) {
+  if (kg === 0.5) return "1/2 kg";
+  return Number.isInteger(kg) ? `${kg} kg` : `${kg.toFixed(1)} kg`;
+}
+
+function calcWeightPrice(product, kg) {
+  return Math.round(product.pricePerKg * kg);
+}
+
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) => {
+      const p = getProductById(item.productId);
+      if (!p) return false;
+      if (p.mode === "pack") {
+        return item.mode === "pack" && p.weights[item.weightIndex] && item.qty > 0;
+      }
+      return item.mode === "weight" && Number(item.weightKg) >= p.minWeightKg;
+    });
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (_) {
+    // Ignore storage errors
+  }
+}
+
+function getPackQtyInCart(productId, weightIndex) {
+  const found = cart.find(
+    (item) => item.mode === "pack" && item.productId === productId && item.weightIndex === weightIndex
+  );
+  return found ? found.qty : 0;
+}
+
+function getWeightItemInCart(productId) {
+  return cart.find((item) => item.mode === "weight" && item.productId === productId) || null;
+}
+
+function getCartTotals() {
+  let totalCount = 0;
+  let totalPrice = 0;
+  cart.forEach((item) => {
+    const p = getProductById(item.productId);
+    if (!p) return;
+    if (p.mode === "pack") {
+      const w = p.weights[item.weightIndex];
+      if (!w) return;
+      totalCount += item.qty;
+      totalPrice += w.price * item.qty;
+    } else {
+      totalCount += 1;
+      totalPrice += calcWeightPrice(p, item.weightKg);
+    }
+  });
+  return { totalCount, totalPrice };
+}
+
 function formatDisplayDate(iso) {
   if (!iso) return "";
   const [y, m, d] = iso.split("-").map(Number);
@@ -144,6 +266,140 @@ function formatDisplayDate(iso) {
   });
 }
 
+function showToast(textEn, textTa) {
+  cartToastText.textContent = isTamilMode() ? textTa : textEn;
+  cartToast.hidden = false;
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    cartToast.hidden = true;
+  }, 3200);
+}
+
+function bumpCartBadge() {
+  headerCartCount.classList.remove("bump");
+  void headerCartCount.offsetWidth;
+  headerCartCount.classList.add("bump");
+}
+
+// Cart actions
+function addPackToCart(productId, weightIndex) {
+  const product = getProductById(productId);
+  if (!product || product.mode !== "pack" || !product.weights[weightIndex]) return;
+
+  const existing = cart.find(
+    (item) => item.mode === "pack" && item.productId === productId && item.weightIndex === weightIndex
+  );
+  if (existing) {
+    existing.qty = Math.min(25, existing.qty + 1);
+  } else {
+    cart.push({ mode: "pack", productId, weightIndex, qty: 1 });
+  }
+
+  const wLabel = product.weights[weightIndex].label;
+  saveCart();
+  renderProducts();
+  renderCart();
+  bumpCartBadge();
+  showToast(
+    `✓ Added ${product.nameEn} (${wLabel}) to cart`,
+    `✓ ${product.nameTa} (${wLabel}) கார்ட்டில் சேர்க்கப்பட்டது`
+  );
+}
+
+function setWeightCakeInCart(productId, weightKg) {
+  const product = getProductById(productId);
+  if (!product || product.mode !== "weight") return;
+
+  const safeKg = clampWeight(product, weightKg);
+  const existing = getWeightItemInCart(productId);
+  let updated = false;
+
+  if (existing) {
+    existing.weightKg = safeKg;
+    updated = true;
+  } else {
+    cart.push({ mode: "weight", productId, weightKg: safeKg });
+  }
+
+  const wLabel = formatWeightKg(safeKg);
+  saveCart();
+  renderProducts();
+  renderCart();
+  bumpCartBadge();
+  if (updated) {
+    showToast(
+      `✓ Updated ${product.nameEn} to ${wLabel}`,
+      `✓ ${product.nameTa} எடை ${wLabel} ஆக மாற்றப்பட்டது`
+    );
+  } else {
+    showToast(
+      `✓ Added ${product.nameEn} (${wLabel}) to cart`,
+      `✓ ${product.nameTa} (${wLabel}) கார்ட்டில் சேர்க்கப்பட்டது`
+    );
+  }
+}
+
+function updatePackQtyInCart(productId, weightIndex, delta) {
+  const idx = cart.findIndex(
+    (item) => item.mode === "pack" && item.productId === productId && item.weightIndex === weightIndex
+  );
+  if (idx === -1) return;
+
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) {
+    cart.splice(idx, 1);
+  } else if (cart[idx].qty > 25) {
+    cart[idx].qty = 25;
+  }
+
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+function adjustWeightInCart(productId, deltaKg) {
+  const idx = cart.findIndex((item) => item.mode === "weight" && item.productId === productId);
+  if (idx === -1) return;
+  const p = getProductById(productId);
+  if (!p) return;
+
+  const nextKg = roundHalf(cart[idx].weightKg + deltaKg);
+  if (nextKg < p.minWeightKg) {
+    cart.splice(idx, 1);
+  } else {
+    cart[idx].weightKg = Math.min(p.maxWeightKg, nextKg);
+    selectedWeightKg[productId] = cart[idx].weightKg;
+  }
+
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+function removePackFromCart(productId, weightIndex) {
+  cart = cart.filter(
+    (item) => !(item.mode === "pack" && item.productId === productId && item.weightIndex === weightIndex)
+  );
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+function removeWeightFromCart(productId) {
+  cart = cart.filter((item) => !(item.mode === "weight" && item.productId === productId));
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
 // Render product cards
 function renderProducts() {
   const list =
@@ -153,34 +409,134 @@ function renderProducts() {
 
   productGrid.innerHTML = list
     .map((p) => {
-      const wIdx = selectedWeights[p.id] ?? 0;
-      const activeW = p.weights[wIdx];
+      if (p.mode === "pack") {
+        // Plum Cake: Fixed packs with quantity support in cart
+        const wIdx = selectedPackIndex[p.id] ?? 0;
+        const activeW = p.weights[wIdx];
+        const inCartQty = getPackQtyInCart(p.id, wIdx);
 
-      const weightsHtml = p.weights
+        const weightsHtml = p.weights
+          .map(
+            (w, idx) => `
+            <button
+              type="button"
+              class="weight-btn ${idx === wIdx ? "active" : ""}"
+              data-pack-id="${p.id}"
+              data-pack-index="${idx}"
+              aria-pressed="${idx === wIdx}"
+            >
+              <span class="w-name">${w.label}</span>
+              <span class="w-price">₹${w.price}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        const hintHtml =
+          inCartQty > 0
+            ? `<span class="card-in-cart-hint">
+                 <span class="lang-en">${inCartQty} in cart</span>
+                 <span class="lang-ta">கார்ட்டில்: ${inCartQty}</span>
+               </span>`
+            : "";
+
+        return `
+          <article class="product-card ${p.featured ? "featured" : ""}">
+            <div class="card-media">
+              <img src="${p.image}" alt="${p.nameEn} - ${BAKERY_NAME}" loading="lazy" />
+              <span class="card-badge">
+                <span class="lang-en">${p.badgeEn}</span>
+                <span class="lang-ta">${p.badgeTa}</span>
+              </span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">
+                <span class="lang-en">${p.nameEn}</span>
+                <span class="lang-ta">${p.nameTa}</span>
+              </h3>
+              <p class="card-desc">
+                <span class="lang-en">${p.descEn}</span>
+                <span class="lang-ta">${p.descTa}</span>
+              </p>
+              <div class="weight-label">
+                <span class="lang-en">Select Pack Size</span>
+                <span class="lang-ta">பேக் அளவை தேர்வு செய்க</span>
+              </div>
+              <div class="weight-options">
+                ${weightsHtml}
+              </div>
+              <div class="card-footer">
+                <div class="price-block">
+                  <span class="price-current">₹${activeW.price}</span>
+                  <span class="price-weight">${activeW.label} pack • Pickup</span>
+                  ${hintHtml}
+                </div>
+                <button
+                  type="button"
+                  class="card-wa-btn ${inCartQty > 0 ? "in-cart" : ""}"
+                  data-add-pack="${p.id}"
+                  data-add-pack-index="${wIdx}"
+                >
+                  ${CART_ICON_SVG}
+                  <span class="lang-en">${inCartQty > 0 ? "Add More" : "Add to Cart"}</span>
+                  <span class="lang-ta">${inCartQty > 0 ? "மேலும் சேர்" : "கார்ட்டில் சேர்"}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // Other cakes: Weight-based only (0.5 kg to 10 kg in 0.5 kg steps) — no quantity selector
+      const kg = selectedWeightKg[p.id] ?? p.defaultWeightKg;
+      const price = calcWeightPrice(p, kg);
+      const inCartItem = getWeightItemInCart(p.id);
+      const inCartMatches = inCartItem && inCartItem.weightKg === kg;
+
+      const quickChipsHtml = p.quickWeights
         .map(
-          (w, idx) => `
+          (qw) => `
           <button
             type="button"
-            class="weight-btn ${idx === wIdx ? "active" : ""}"
-            data-product-id="${p.id}"
-            data-weight-index="${idx}"
-            aria-pressed="${idx === wIdx}"
+            class="weight-btn weight-chip-sm ${qw === kg ? "active" : ""}"
+            data-weight-product="${p.id}"
+            data-weight-val="${qw}"
+            aria-pressed="${qw === kg}"
           >
-            <span class="w-name">${w.label}</span>
-            <span class="w-price">₹${w.price}</span>
+            <span class="w-name">${formatWeightKg(qw)}</span>
+            <span class="w-price">₹${calcWeightPrice(p, qw)}</span>
           </button>
         `
         )
         .join("");
 
+      const hintHtml = inCartItem
+        ? `<span class="card-in-cart-hint">
+             <span class="lang-en">In cart: ${formatWeightKg(inCartItem.weightKg)}</span>
+             <span class="lang-ta">கார்ட்டில்: ${formatWeightKg(inCartItem.weightKg)}</span>
+           </span>`
+        : "";
+
+      const btnLabelEn = inCartItem
+        ? inCartMatches
+          ? "Added ✓"
+          : "Update Weight"
+        : "Add to Cart";
+      const btnLabelTa = inCartItem
+        ? inCartMatches
+          ? "சேர்க்கப்பட்டது ✓"
+          : "எடை மாற்று"
+        : "கார்ட்டில் சேர்";
+
       return `
-        <article class="product-card ${p.featured ? "featured" : ""}">
+        <article class="product-card">
           <div class="card-media">
             <img src="${p.image}" alt="${p.nameEn} - ${BAKERY_NAME}" loading="lazy" />
             <span class="card-badge">
               <span class="lang-en">${p.badgeEn}</span>
               <span class="lang-ta">${p.badgeTa}</span>
             </span>
+            <span class="card-rate-pill">₹${p.pricePerKg}/kg</span>
           </div>
           <div class="card-body">
             <h3 class="card-title">
@@ -192,25 +548,49 @@ function renderProducts() {
               <span class="lang-ta">${p.descTa}</span>
             </p>
             <div class="weight-label">
-              <span class="lang-en">Select Weight</span>
-              <span class="lang-ta">எடையை தேர்வு செய்க</span>
+              <span class="lang-en">Select Weight (₹${p.pricePerKg}/kg)</span>
+              <span class="lang-ta">எடையை தேர்வு செய்க (₹${p.pricePerKg}/கிலோ)</span>
             </div>
             <div class="weight-options">
-              ${weightsHtml}
+              ${quickChipsHtml}
+            </div>
+            <div class="custom-weight-row">
+              <span class="custom-weight-lbl">
+                <span class="lang-en">Custom weight</span>
+                <span class="lang-ta">விருப்ப எடை</span>
+              </span>
+              <div class="weight-stepper">
+                <button
+                  type="button"
+                  data-wstep-product="${p.id}"
+                  data-wstep-delta="-0.5"
+                  aria-label="Decrease weight by 0.5 kg"
+                  ${kg <= p.minWeightKg ? "disabled" : ""}
+                >−</button>
+                <span class="weight-stepper-val">${formatWeightKg(kg)}</span>
+                <button
+                  type="button"
+                  data-wstep-product="${p.id}"
+                  data-wstep-delta="0.5"
+                  aria-label="Increase weight by 0.5 kg"
+                  ${kg >= p.maxWeightKg ? "disabled" : ""}
+                >+</button>
+              </div>
             </div>
             <div class="card-footer">
               <div class="price-block">
-                <span class="price-current">₹${activeW.price}</span>
-                <span class="price-weight">${activeW.label} • Pickup</span>
+                <span class="price-current">₹${price}</span>
+                <span class="price-weight">${formatWeightKg(kg)} • Pickup</span>
+                ${hintHtml}
               </div>
               <button
                 type="button"
-                class="card-wa-btn"
-                data-order-id="${p.id}"
+                class="card-wa-btn ${inCartItem ? "in-cart" : ""}"
+                data-add-weight-cake="${p.id}"
               >
-                ${WA_ICON_SVG}
-                <span class="lang-en">Order on WhatsApp</span>
-                <span class="lang-ta">ஆர்டர்</span>
+                ${CART_ICON_SVG}
+                <span class="lang-en">${btnLabelEn}</span>
+                <span class="lang-ta">${btnLabelTa}</span>
               </button>
             </div>
           </div>
@@ -220,21 +600,332 @@ function renderProducts() {
     .join("");
 }
 
-// Product grid interactions (delegated)
+// Render cart badge, floating bar, drawer items & WhatsApp checkout link
+function renderCart() {
+  const { totalCount, totalPrice } = getCartTotals();
+
+  headerCartCount.textContent = String(totalCount);
+  fcbCount.textContent = String(totalCount);
+  fcbTotal.textContent = `₹${totalPrice}`;
+
+  if (cart.length > 0) {
+    floatingCartBar.hidden = false;
+    if (floatingWaBtn) floatingWaBtn.style.display = "none";
+    cartEmpty.hidden = true;
+    cartItemsWrap.hidden = false;
+    cartFooter.hidden = false;
+  } else {
+    floatingCartBar.hidden = true;
+    if (floatingWaBtn) floatingWaBtn.style.display = "";
+    cartEmpty.hidden = false;
+    cartItemsWrap.hidden = true;
+    cartFooter.hidden = true;
+  }
+
+  cartItemsEl.innerHTML = cart
+    .map((item) => {
+      const p = getProductById(item.productId);
+      if (item.mode === "pack") {
+        const w = p.weights[item.weightIndex];
+        const lineTotal = w.price * item.qty;
+
+        return `
+          <div class="cart-item">
+            <img class="cart-item-img" src="${p.image}" alt="${p.nameEn}" />
+            <div class="cart-item-info">
+              <div class="cart-item-top">
+                <h4 class="cart-item-name">
+                  <span class="lang-en">${p.nameEn}</span>
+                  <span class="lang-ta">${p.nameTa}</span>
+                </h4>
+                <button
+                  type="button"
+                  class="cart-item-remove"
+                  data-remove-pack="${p.id}"
+                  data-remove-pack-index="${item.weightIndex}"
+                  aria-label="Remove ${p.nameEn}"
+                >&times;</button>
+              </div>
+              <div class="cart-item-meta">${w.label} pack • ₹${w.price} each</div>
+              <div class="cart-item-bottom">
+                <div class="cart-qty">
+                  <button
+                    type="button"
+                    data-pack-qty-id="${p.id}"
+                    data-pack-qty-index="${item.weightIndex}"
+                    data-pack-qty-delta="-1"
+                    aria-label="Decrease quantity"
+                  >−</button>
+                  <span>${item.qty}</span>
+                  <button
+                    type="button"
+                    data-pack-qty-id="${p.id}"
+                    data-pack-qty-index="${item.weightIndex}"
+                    data-pack-qty-delta="1"
+                    aria-label="Increase quantity"
+                  >+</button>
+                </div>
+                <span class="cart-item-subtotal">₹${lineTotal}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Weight-based cake row in cart (adjust weight directly, no quantity!)
+      const lineTotal = calcWeightPrice(p, item.weightKg);
+      return `
+        <div class="cart-item">
+          <img class="cart-item-img" src="${p.image}" alt="${p.nameEn}" />
+          <div class="cart-item-info">
+            <div class="cart-item-top">
+              <h4 class="cart-item-name">
+                <span class="lang-en">${p.nameEn}</span>
+                <span class="lang-ta">${p.nameTa}</span>
+              </h4>
+              <button
+                type="button"
+                class="cart-item-remove"
+                data-remove-weight="${p.id}"
+                aria-label="Remove ${p.nameEn}"
+              >&times;</button>
+            </div>
+            <div class="cart-item-meta">₹${p.pricePerKg}/kg • ${isTamilMode() ? "எடையை மாற்றவும்" : "Adjust weight"}</div>
+            <div class="cart-item-bottom">
+              <div class="cart-qty cart-weight-ctrl">
+                <button
+                  type="button"
+                  data-cart-w-id="${p.id}"
+                  data-cart-w-delta="-0.5"
+                  aria-label="Decrease weight"
+                >−</button>
+                <span>${formatWeightKg(item.weightKg)}</span>
+                <button
+                  type="button"
+                  data-cart-w-id="${p.id}"
+                  data-cart-w-delta="0.5"
+                  aria-label="Increase weight"
+                >+</button>
+              </div>
+              <span class="cart-item-subtotal">₹${lineTotal}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  summarySub.textContent = isTamilMode()
+    ? `${cart.length} வகை கேக் • கடையில் பெற்றுக்கொள்ள`
+    : `${totalCount} item${totalCount === 1 ? "" : "s"} • Store Pickup`;
+  summaryPrice.textContent = `₹${totalPrice}`;
+  sendWaBtn.href = buildWhatsAppUrl();
+}
+
+function buildWhatsAppUrl() {
+  const { totalCount, totalPrice } = getCartTotals();
+  if (cart.length === 0) {
+    return `https://wa.me/${WHATSAPP_NUMBER}`;
+  }
+
+  const ta = isTamilMode();
+  const dateText = formatDisplayDate(pickupDate.value);
+  const name = customerName.value.trim();
+  const note = cakeNote.value.trim();
+
+  const lines = ta
+    ? [
+        `வணக்கம் ஐயங்கார் பேக்கரி & ஸ்வீட்ஸ்!`,
+        `நான் *கடையில் பெற்றுக்கொள்ள* கீழ்க்காணும் கேக்குகளை ஆர்டர் செய்ய விரும்புகிறேன்:`,
+        ``
+      ]
+    : [
+        `Hello ${BAKERY_NAME}!`,
+        `I would like to place a *Store Pickup* order:`,
+        ``
+      ];
+
+  cart.forEach((item, index) => {
+    const p = getProductById(item.productId);
+    const itemName = ta ? `${p.nameTa} (${p.nameEn})` : p.nameEn;
+
+    if (item.mode === "pack") {
+      const w = p.weights[item.weightIndex];
+      const lineTotal = w.price * item.qty;
+      lines.push(`${index + 1}. ${itemName} — ${w.waLabel} pack × ${item.qty} = ₹${lineTotal}`);
+    } else {
+      const lineTotal = calcWeightPrice(p, item.weightKg);
+      lines.push(`${index + 1}. ${itemName} — ${formatWeightKgWa(item.weightKg)} (₹${p.pricePerKg}/kg) = ₹${lineTotal}`);
+    }
+  });
+
+  lines.push(``);
+  lines.push(
+    ta
+      ? `*மொத்தத் தொகை: ₹${totalPrice}*`
+      : `*Estimated Total (${totalCount} item${totalCount === 1 ? "" : "s"}): ₹${totalPrice}*`
+  );
+
+  if (dateText) lines.push(ta ? `• பெறும் தேதி: ${dateText}` : `• Pickup Date: ${dateText}`);
+  if (pickupTime.value) lines.push(ta ? `• நேரம்: ${pickupTime.value}` : `• Preferred Time: ${pickupTime.value}`);
+  if (name) lines.push(ta ? `• பெயர்: ${name}` : `• Name: ${name}`);
+  if (note) lines.push(ta ? `• குறிப்பு: ${note}` : `• Cake Message / Note: ${note}`);
+
+  lines.push(``);
+  lines.push(
+    ta
+      ? `ஆர்டர் மற்றும் நேரத்தை உறுதி செய்யவும். நன்றி!`
+      : `Please confirm availability & pickup time. Thank you!`
+  );
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+// Drawer controls
+function openCartDrawer() {
+  if (!pickupDate.value) {
+    pickupDate.value = "2026-12-25";
+  }
+  syncDateChips();
+  renderCart();
+
+  cartBackdrop.hidden = false;
+  cartBackdrop.setAttribute("aria-hidden", "false");
+  openCartBtn.setAttribute("aria-expanded", "true");
+  document.body.style.overflow = "hidden";
+  cartToast.hidden = true;
+}
+
+function closeCartDrawer() {
+  cartBackdrop.hidden = true;
+  cartBackdrop.setAttribute("aria-hidden", "true");
+  openCartBtn.setAttribute("aria-expanded", "false");
+  document.body.style.overflow = "";
+}
+
+function syncDateChips() {
+  document.querySelectorAll(".date-chip").forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.date === pickupDate.value);
+  });
+}
+
+// Event Listeners — Product Grid
 productGrid.addEventListener("click", (e) => {
-  const weightBtn = e.target.closest(".weight-btn");
-  if (weightBtn) {
-    const pid = weightBtn.dataset.productId;
-    const wIdx = Number(weightBtn.dataset.weightIndex);
-    selectedWeights[pid] = wIdx;
+  // Plum cake pack selector
+  const packBtn = e.target.closest("[data-pack-id]");
+  if (packBtn) {
+    selectedPackIndex[packBtn.dataset.packId] = Number(packBtn.dataset.packIndex);
     renderProducts();
     return;
   }
 
-  const orderBtn = e.target.closest("[data-order-id]");
-  if (orderBtn) {
-    openOrderModal(orderBtn.dataset.orderId);
+  // Add Plum cake pack to cart
+  const addPackBtn = e.target.closest("[data-add-pack]");
+  if (addPackBtn) {
+    addPackToCart(addPackBtn.dataset.addPack, Number(addPackBtn.dataset.addPackIndex));
+    return;
   }
+
+  // Weight cake quick chip
+  const chipBtn = e.target.closest("[data-weight-product]");
+  if (chipBtn) {
+    const p = getProductById(chipBtn.dataset.weightProduct);
+    if (p) {
+      selectedWeightKg[p.id] = clampWeight(p, Number(chipBtn.dataset.weightVal));
+      renderProducts();
+    }
+    return;
+  }
+
+  // Weight cake custom stepper (− / + 0.5 kg)
+  const stepBtn = e.target.closest("[data-wstep-product]");
+  if (stepBtn) {
+    const p = getProductById(stepBtn.dataset.wstepProduct);
+    if (p) {
+      const current = selectedWeightKg[p.id] ?? p.defaultWeightKg;
+      selectedWeightKg[p.id] = clampWeight(p, current + Number(stepBtn.dataset.wstepDelta));
+      renderProducts();
+    }
+    return;
+  }
+
+  // Add / update weight cake in cart
+  const addWeightBtn = e.target.closest("[data-add-weight-cake]");
+  if (addWeightBtn) {
+    const pid = addWeightBtn.dataset.addWeightCake;
+    setWeightCakeInCart(pid, selectedWeightKg[pid]);
+  }
+});
+
+// Event Listeners — Cart Drawer
+cartItemsEl.addEventListener("click", (e) => {
+  const packQtyBtn = e.target.closest("[data-pack-qty-id]");
+  if (packQtyBtn) {
+    updatePackQtyInCart(
+      packQtyBtn.dataset.packQtyId,
+      Number(packQtyBtn.dataset.packQtyIndex),
+      Number(packQtyBtn.dataset.packQtyDelta)
+    );
+    return;
+  }
+
+  const cartWeightBtn = e.target.closest("[data-cart-w-id]");
+  if (cartWeightBtn) {
+    adjustWeightInCart(
+      cartWeightBtn.dataset.cartWId,
+      Number(cartWeightBtn.dataset.cartWDelta)
+    );
+    return;
+  }
+
+  const removePackBtn = e.target.closest("[data-remove-pack]");
+  if (removePackBtn) {
+    removePackFromCart(
+      removePackBtn.dataset.removePack,
+      Number(removePackBtn.dataset.removePackIndex)
+    );
+    return;
+  }
+
+  const removeWeightBtn = e.target.closest("[data-remove-weight]");
+  if (removeWeightBtn) {
+    removeWeightFromCart(removeWeightBtn.dataset.removeWeight);
+  }
+});
+
+openCartBtn.addEventListener("click", openCartDrawer);
+floatingCartBar.addEventListener("click", openCartDrawer);
+toastViewCartBtn.addEventListener("click", openCartDrawer);
+closeCartBtn.addEventListener("click", closeCartDrawer);
+clearCartBtn.addEventListener("click", clearCart);
+browseFromCartBtn.addEventListener("click", closeCartDrawer);
+addMoreCakesBtn.addEventListener("click", closeCartDrawer);
+
+cartBackdrop.addEventListener("click", (e) => {
+  if (e.target === cartBackdrop) closeCartDrawer();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !cartBackdrop.hidden) closeCartDrawer();
+});
+
+document.querySelectorAll(".date-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    pickupDate.value = chip.dataset.date;
+    syncDateChips();
+    renderCart();
+  });
+});
+
+[pickupDate, pickupTime, customerName, cakeNote].forEach((el) => {
+  el.addEventListener("input", () => {
+    if (el === pickupDate) syncDateChips();
+    sendWaBtn.href = buildWhatsAppUrl();
+  });
+  el.addEventListener("change", () => {
+    if (el === pickupDate) syncDateChips();
+    sendWaBtn.href = buildWhatsAppUrl();
+  });
 });
 
 // Category filter buttons
@@ -250,213 +941,43 @@ document.querySelectorAll(".filter-pill").forEach((pill) => {
   });
 });
 
-// Language switcher
-document.querySelectorAll(".lang-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const lang = btn.dataset.setLang;
-    document.body.dataset.lang = lang;
-    document.documentElement.lang = lang === "ta" ? "ta" : "en";
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-      b.classList.toggle("active", b === btn);
-    });
-    try {
-      localStorage.setItem("iyengars-lang", lang);
-    } catch (_) {
-      // Ignore storage errors in restricted environments
-    }
+// Language switcher (English or Tamil only)
+function setLanguage(lang) {
+  const safeLang = lang === "ta" ? "ta" : "en";
+  document.body.dataset.lang = safeLang;
+  document.documentElement.lang = safeLang;
+  document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.setLang === safeLang);
   });
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, safeLang);
+  } catch (_) {
+    // Ignore storage errors
+  }
+  renderCart();
+}
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setLanguage(btn.dataset.setLang));
 });
 
-// Restore saved language if available (English or Tamil only)
+// Restore saved language if available
 try {
-  const savedLang = localStorage.getItem("iyengars-lang");
+  const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
   if (savedLang && ["en", "ta"].includes(savedLang)) {
-    document.body.dataset.lang = savedLang;
-    document.documentElement.lang = savedLang === "ta" ? "ta" : "en";
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.setLang === savedLang);
-    });
+    setLanguage(savedLang);
   } else if (savedLang) {
-    localStorage.setItem("iyengars-lang", "en");
+    localStorage.setItem(LANG_STORAGE_KEY, "en");
   }
 } catch (_) {
   // Ignore
 }
 
-// Modal logic
-function openOrderModal(productId) {
-  const product = PRODUCTS.find((p) => p.id === productId);
-  if (!product) return;
-
-  modalProduct = product;
-  modalWeightIndex = selectedWeights[productId] ?? 0;
-  modalQty = 1;
-  qtyDisplay.textContent = "1";
-
-  // Pre-select Christmas Dec 25 if today is before Dec 25, else default blank/today
-  if (!pickupDate.value) {
-    pickupDate.value = "2026-12-25";
-  }
-  syncDateChips();
-
-  modalTitle.innerHTML = `
-    <span class="lang-en">${product.nameEn}</span>
-    <span class="lang-ta">${product.nameTa}</span>
-  `;
-  modalSubtitle.innerHTML = `
-    <span class="lang-en">${BAKERY_NAME} • Jayankondam (Store Pickup)</span>
-    <span class="lang-ta">ஐயங்கார் பேக்கரி &amp; ஸ்வீட்ஸ் • ஜெயங்கொண்டம் (கடையில் பெறலாம்)</span>
-  `;
-
-  renderModalWeights();
-  updateModalSummary();
-
-  orderModal.hidden = false;
-  orderModal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-}
-
-function closeOrderModal() {
-  orderModal.hidden = true;
-  orderModal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-}
-
-function renderModalWeights() {
-  if (!modalProduct) return;
-  modalWeights.innerHTML = modalProduct.weights
-    .map(
-      (w, idx) => `
-      <button
-        type="button"
-        class="weight-btn ${idx === modalWeightIndex ? "active" : ""}"
-        data-modal-weight="${idx}"
-      >
-        <span class="w-name">${w.label}</span>
-        <span class="w-price">₹${w.price}</span>
-      </button>
-    `
-    )
-    .join("");
-}
-
-function syncDateChips() {
-  document.querySelectorAll(".date-chip").forEach((chip) => {
-    chip.classList.toggle("active", chip.dataset.date === pickupDate.value);
-  });
-}
-
-function buildWhatsAppUrl() {
-  if (!modalProduct) return `https://wa.me/${WHATSAPP_NUMBER}`;
-  const w = modalProduct.weights[modalWeightIndex];
-  const total = w.price * modalQty;
-  const dateText = formatDisplayDate(pickupDate.value);
-  const name = customerName.value.trim();
-  const note = cakeNote.value.trim();
-
-  const isTamil = document.body.dataset.lang === "ta";
-  const lines = isTamil
-    ? [
-        `வணக்கம் ஐயங்கார் பேக்கரி & ஸ்வீட்ஸ்!`,
-        `நான் *கடையில் பெற்றுக்கொள்ள* கேக் ஆர்டர் செய்ய விரும்புகிறேன்:`,
-        ``,
-        `• கேக்: ${modalProduct.nameTa} (${modalProduct.nameEn})`,
-        `• எடை: ${w.waLabel}`,
-        `• எண்ணிக்கை: ${modalQty}`,
-        `• மொத்தத் தொகை: ₹${total}`,
-      ]
-    : [
-        `Hello ${BAKERY_NAME}!`,
-        `I would like to place a *Store Pickup* order:`,
-        ``,
-        `• Cake: ${modalProduct.nameEn}`,
-        `• Weight: ${w.waLabel}`,
-        `• Quantity: ${modalQty}`,
-        `• Estimated Total: ₹${total}`,
-      ];
-
-  if (dateText) lines.push(isTamil ? `• பெறும் தேதி: ${dateText}` : `• Pickup Date: ${dateText}`);
-  if (pickupTime.value) lines.push(isTamil ? `• நேரம்: ${pickupTime.value}` : `• Preferred Time: ${pickupTime.value}`);
-  if (name) lines.push(isTamil ? `• பெயர்: ${name}` : `• Name: ${name}`);
-  if (note) lines.push(isTamil ? `• குறிப்பு: ${note}` : `• Note / Message: ${note}`);
-
-  lines.push(``);
-  lines.push(
-    isTamil
-      ? `ஆர்டர் மற்றும் நேரத்தை உறுதி செய்யவும். நன்றி!`
-      : `Please confirm availability & pickup. Thank you!`
-  );
-
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-}
-
-function updateModalSummary() {
-  if (!modalProduct) return;
-  const w = modalProduct.weights[modalWeightIndex];
-  const total = w.price * modalQty;
-  summarySub.textContent = `${w.label} × ${modalQty} (₹${w.price} each) • Store Pickup`;
-  summaryPrice.textContent = `₹${total}`;
-  sendWaBtn.href = buildWhatsAppUrl();
-}
-
-// Modal events
-modalWeights.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-modal-weight]");
-  if (!btn) return;
-  modalWeightIndex = Number(btn.dataset.modalWeight);
-  selectedWeights[modalProduct.id] = modalWeightIndex;
-  renderModalWeights();
-  renderProducts();
-  updateModalSummary();
-});
-
-qtyMinus.addEventListener("click", () => {
-  if (modalQty > 1) {
-    modalQty -= 1;
-    qtyDisplay.textContent = String(modalQty);
-    updateModalSummary();
-  }
-});
-
-qtyPlus.addEventListener("click", () => {
-  if (modalQty < 25) {
-    modalQty += 1;
-    qtyDisplay.textContent = String(modalQty);
-    updateModalSummary();
-  }
-});
-
-document.querySelectorAll(".date-chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    pickupDate.value = chip.dataset.date;
-    syncDateChips();
-    updateModalSummary();
-  });
-});
-
-[pickupDate, pickupTime, customerName, cakeNote].forEach((el) => {
-  el.addEventListener("input", () => {
-    if (el === pickupDate) syncDateChips();
-    updateModalSummary();
-  });
-  el.addEventListener("change", () => {
-    if (el === pickupDate) syncDateChips();
-    updateModalSummary();
-  });
-});
-
-closeModalBtn.addEventListener("click", closeOrderModal);
-
-orderModal.addEventListener("click", (e) => {
-  if (e.target === orderModal) closeOrderModal();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !orderModal.hidden) closeOrderModal();
-});
-
 // Initial render
+if (!pickupDate.value) pickupDate.value = "2026-12-25";
+syncDateChips();
 renderProducts();
+renderCart();
 
 /* Greeting popup with confetti */
 (function () {

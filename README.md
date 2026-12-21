@@ -3,9 +3,9 @@
 A fast, mobile-first, bilingual (**English & Tamil**) cake catalog website that sends store pickup orders straight to **WhatsApp Business (`+91 86954 21425`)**.
 
 ## Folder Structure
-- `index.html` — Page layout, heritage story, Google Maps link, timings, and WhatsApp order modal
-- `styles.css` — Heritage festive theme (cocoa, plum burgundy, antique gold, warm cream)
-- `script.js` — Product list, prices, filters, language switcher (`English` / `தமிழ்`), and WhatsApp link generator
+- `index.html` — Page layout, heritage story, Google Maps link, timings, and slide-over WhatsApp order cart
+- `styles.css` — Heritage festive theme (cocoa, plum burgundy, antique gold, warm cream) + cart drawer styles
+- `script.js` — Product list, prices, filters, language switcher (`English` / `தமிழ்`), shopping cart (`localStorage`), and multi-item WhatsApp checkout link generator
 - `images/` — Product photos:
   - `plum-cake.jpg`
   - `black-forest.jpg`
